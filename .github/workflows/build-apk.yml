@@ -1,0 +1,55 @@
+name: Build APK
+
+# Three ways to trigger this:
+# 1. Manually: GitHub repo -> Actions tab -> "Build APK" -> "Run workflow" button.
+#    Once it finishes (green check), open the run and download the "app-debug-apk"
+#    artifact at the bottom of the page. This is the "one click" path.
+# 2. Automatically on every push to main (catches build breaks early).
+# 3. Push a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) to also
+#    attach the APK to a GitHub Release as a direct download link — no need to
+#    open the Actions tab at all, just the repo's Releases page.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      # No checked-in Gradle wrapper in this scaffold (the wrapper jar is a
+      # binary that couldn't be produced in the offline sandbox this project
+      # was generated in) — setup-gradle above installs Gradle directly, so
+      # we invoke `gradle` rather than `./gradlew`. Functionally identical.
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/debug/*.apk
