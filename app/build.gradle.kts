@@ -63,8 +63,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
     implementation("androidx.media:media:1.7.0") // MediaSessionCompat for lock screen
 
-    // Widgets
-    implementation("androidx.glance:glance-appwidget:1.1.0")
+    // Widgets implementation("androidx.glance:glance-appwidget:1.1.0")
 
     // Networking (Roku ECP / generic HTTP control)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
